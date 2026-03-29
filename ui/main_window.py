@@ -4,6 +4,7 @@ Interface gráfica principal (Dashboard).
 
 from PySide6.QtWidgets import *
 from PySide6.QtCore import QTimer, Qt
+from PySide6.QtGui import QFont # 👈 ADICIONE ISSO
 
 # Relatório
 from report.report_generator import generate_report
@@ -46,7 +47,31 @@ class MainWindow(QWidget):
 
         # INPUT
         self.depth_input = QLineEdit()
+
+        #Centralizar o texto
+        self.depth_input.setAlignment(Qt.AlignCenter)
+
+        # Placeholder 
         self.depth_input.setPlaceholderText("Profundidade final")
+
+        # 🔥 AUMENTA FONTE (forma correta)
+        font = QFont()
+        font.setPointSize(16) # aumenta aqui (16, 18, 20...)
+        font.setBold(True)
+        self.depth_input.setFont(font)
+
+        #self.depth_input.setAlignment(Qt.AlignCenter)
+
+        # Estilo (fonte maior + visual melhor)
+        self.depth_input.setStyleSheet("""
+                                       background-color: #1E!E!E;
+                                       border: 1px solid #333;
+                                       padding: 8px;
+                                       fonte-size: 24px;
+                                       fonte-weight: bold;
+                                       color: white;
+                                       """)
+
         sidebar.addWidget(self.depth_input)
 
         # BOTÕES
@@ -197,12 +222,40 @@ class MainWindow(QWidget):
     # =========================
 
     def start(self):
-        max_depth = float(self.depth_input.text() or 1000)
+        # 🔥 pega o valor do input
+        depth_text = self.depth_input.text().strip()
 
+        # ❌ se estiver vazio
+        if not depth_text:
+            QMessageBox.warning(
+                self,
+                "Campo obrigatório",
+                "⚠️ Informe a profundidade para iniciar a simulação!"
+            )
+            return # 🔥 PARA AQUI
+            
+            # ❌ inválido
+        try:
+                max_depth = float(depth_text)
+        except ValueError:
+                QMessageBox.Warning(
+                    self,
+                    "valor inválido",
+                    "⚠️ Digite apenas números (ex: 1000)"
+                )
+                return # 🔥 PARA AQUI
+            
+        # ✔ só chega aqui se estiver tudo certo   
+        print("MAX_DEPTH:", max_depth) # DEBUG
+
+        #max_depth = float(self.depth_input.text() or 1000)
         if self.sim is None:
-            self.sim = DrillingSimulator(max_depth)
-
+            self.sim = DrillingSimulator(max_depth) 
+        
+        # iniciar timer
         self.timer.start(500)
+
+        # atualizar status
         self.set_status_style("rodando")
 
     def stop(self):
